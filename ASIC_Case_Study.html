@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASIC NPU Co-Design Case Study</title>
+    <style>
+        :root { --bg: #0f172a; --text: #e2e8f0; --accent: #3b82f6; --accent-hover: #60a5fa; --card: #1e293b; }
+        body { margin: 0; font-family: 'Inter', system-ui, sans-serif; background-color: var(--bg); color: var(--text); line-height: 1.6; }
+        .hero { padding: 6rem 2rem; text-align: center; background: linear-gradient(to bottom, #1e293b, #0f172a); border-bottom: 1px solid #334155; }
+        .hero h1 { font-size: 3rem; margin-bottom: 1rem; font-weight: 800; background: linear-gradient(to right, #60a5fa, #a78bfa); -webkit-background-clip: text; color: transparent; }
+        .hero p { font-size: 1.25rem; color: #94a3b8; max-width: 600px; margin: 0 auto; }
+        .container { max-width: 800px; margin: 0 auto; padding: 4rem 2rem; }
+        .card { background-color: var(--card); padding: 2rem; border-radius: 12px; margin-bottom: 2rem; border: 1px solid #334155; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        h2 { color: #f8fafc; margin-top: 0; border-bottom: 2px solid var(--accent); padding-bottom: 0.5rem; display: inline-block; }
+        .metrics { display: flex; gap: 1rem; margin: 2rem 0; flex-wrap: wrap; }
+        .metric { flex: 1; min-width: 200px; background: rgba(59, 130, 246, 0.1); padding: 1.5rem; border-radius: 8px; border: 1px solid rgba(59, 130, 246, 0.2); text-align: center; }
+        .metric-value { font-size: 2.5rem; font-weight: 800; color: var(--accent); margin-bottom: 0.5rem; }
+        .metric-label { font-size: 0.9rem; color: #cbd5e1; text-transform: uppercase; letter-spacing: 0.05em; }
+        code { background: #000; padding: 0.2rem 0.4rem; border-radius: 4px; font-family: monospace; color: #a78bfa; }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <h1>ASIC NPU Co-Design</h1>
+        <p>Mitigating the Generative Memory Wall via Output-Stationary Systolic Arrays.</p>
+    </div>
+    
+    <div class="container">
+        <div class="metrics">
+            <div class="metric">
+                <div class="metric-value">90x</div>
+                <div class="metric-label">Estimated Speedup</div>
+            </div>
+            <div class="metric">
+                <div class="metric-value">256-bit</div>
+                <div class="metric-label">Memory Stream Width</div>
+            </div>
+            <div class="metric">
+                <div class="metric-value">16x16</div>
+                <div class="metric-label">Systolic Array Grid</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>The Challenge: Memory Bottlenecks</h2>
+            <p>Modern Large Language Models (LLMs) like TinyLlama and Mistral suffer from the <strong>Generative Memory Wall</strong>. The fundamental bottleneck in LLM inference is not computing the matrix multiplications (MACs), but rather fetching the immense weight tensors and intermediate partial sums from SRAM/DRAM.</p>
+        </div>
+
+        <div class="card">
+            <h2>Architectural Solution</h2>
+            <p>I designed a <strong>16x16 Output-Stationary Systolic Array</strong> written in <code>Verilog</code>. By adopting an Output-Stationary dataflow, the intermediate partial sums (psums) remain locked inside the MAC cells during accumulation. This entirely eliminates the latency and energy cost of repeatedly fetching and writing psums to SRAM.</p>
+        </div>
+
+        <div class="card">
+            <h2>Synthesis & Verification</h2>
+            <p>The architecture is designed to handle ultra-low latency inference for 256-bit wide data streams, perfectly aligning with 4-bit (NF4/AWQ) quantized LLM weights. The RTL was rigorously verified and successfully synthesized directly into physical logic gates using the <strong>Yosys Open Synthesis Suite</strong>.</p>
+        </div>
+    </div>
+</body>
+</html>

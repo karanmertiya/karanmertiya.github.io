@@ -1,44 +1,45 @@
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, Github } from 'lucide-react';
-import ChipStudy from '@/components/ChipStudy';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import SectionHeading from '@/components/SectionHeading';
 import ProjectCard from '@/components/ProjectCard';
+import TimelineList from '@/components/TimelineList';
+import NoteCard from '@/components/NoteCard';
+import ProfilePanel from '@/components/ProfilePanel';
 import { projects } from '@/data/projects';
+import { blogPosts } from '@/data/blog';
 
 export default function Home() {
-    const selected = projects.filter(p => ['indra-bit', 'indra-npu', 'gitchat', 'finpilot'].includes(p.id));
     return <>
-        <section className="shell hero">
-            <div className="hero-copy">
-                <div className="eyebrow"><span className="eyebrow-line" /> KARAN SINGH MERTIYA</div>
-                <h1>Engineering<br />intelligence<span className="accent">.</span></h1>
-                <p>Independent AI engineer and systems researcher building efficient inference, RTL hardware and full-stack developer tools.</p>
-                <div className="hero-actions">
-                    <Link href="#selected-work" className="button button-accent">Explore work <ArrowRight size={18} /></Link>
-                    <a href="https://github.com/karanmertiya" className="button button-outline"><Github size={17} /> GitHub <ArrowUpRight size={15} /></a>
-                </div>
+        <section className="shell introduction">
+            <div className="intro-copy">
+                <div className="eyebrow"><span className="short-rule" /> Engineering portfolio</div>
+                <h1>Karan Singh Mertiya<span className="period">.</span></h1>
+                <p className="intro-role">Systems & AI engineer</p>
+                <p className="intro-description">A collection of projects, milestones and notes on efficient computing and developer tools.</p>
+                <Link href="#projects" className="text-link intro-link">Explore projects <ArrowDown size={16} /></Link>
             </div>
-            <ChipStudy />
+            <aside className="intro-index" aria-label="Portfolio index">
+                <div className="eyebrow">In this portfolio</div>
+                {['Projects', 'Timeline', 'Notes', 'Profile'].map((label, i) =>
+                    <Link key={label} href={`#${label.toLowerCase()}`}><span>0{i + 1}</span>{label}<ArrowUpRight size={14} /></Link>)}
+            </aside>
         </section>
         <div className="shell">
-            <div className="focus-rail">
-                <div><span>01 / DISCIPLINE</span><strong>AI & systems engineering</strong></div>
-                <div><span>02 / FOCUS</span><strong>Efficient inference · RTL</strong></div>
-                <div><span>03 / TOOLKIT</span><strong>Python · C++ · Verilog</strong></div>
-            </div>
-            <section className="work-section" id="selected-work">
-                <div className="section-heading">
-                    <div><div className="eyebrow"><span className="eyebrow-line" /> PORTFOLIO / 01</div>
-                        <h2>Selected work</h2></div>
-                    <Link href="/projects" className="text-link">All projects <ArrowUpRight size={17} /></Link>
-                </div>
-                <div className="project-grid">
-                    {selected.map((project, index) => <ProjectCard key={project.id} project={project} index={index} />)}
-                </div>
+            <section id="projects" className="portfolio-section">
+                <SectionHeading number="01" title="Projects" description="Selected research and software projects." />
+                <div className="project-list">{projects.map((project, index) => <ProjectCard key={project.id} project={project} index={index} />)}</div>
             </section>
-            <section className="notes-callout">
-                <div><div className="eyebrow"><span className="eyebrow-line" /> FIELD NOTES</div>
-                    <h2>Ideas behind the work</h2><p>Technical notes on quantization, RTL and document extraction.</p></div>
-                <Link href="/blog" className="button button-outline">Read notes <ArrowRight size={17} /></Link>
+            <section id="timeline" className="portfolio-section">
+                <SectionHeading number="02" title="Timeline" description="Project milestones and the work behind them." />
+                <TimelineList />
+            </section>
+            <section id="notes" className="portfolio-section">
+                <SectionHeading number="03" title="Notes" description="Readable technical stories from the projects." />
+                <div className="notes-grid">{blogPosts.map(post => <NoteCard key={post.id} post={post} />)}</div>
+            </section>
+            <section id="profile" className="portfolio-section">
+                <SectionHeading number="04" title="Profile" />
+                <ProfilePanel />
             </section>
         </div>
     </>;

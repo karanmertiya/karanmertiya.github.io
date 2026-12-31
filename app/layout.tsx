@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import { GeistSans } from 'geist/font/sans';
 import { GeistMono } from 'geist/font/mono';
+import '@fontsource-variable/newsreader';
+import '@fontsource-variable/newsreader/wght-italic.css';
 import SiteNav from '@/components/SiteNav';
 import SiteFooter from '@/components/SiteFooter';
 import './globals.css';
 
 export const metadata: Metadata = {
-    title: { default: 'Karan Singh Mertiya — Systems & AI Engineer', template: '%s | Karan Singh Mertiya' },
+    title: { default: 'Karan Singh Mertiya — Engineering Portfolio', template: '%s | Karan Singh Mertiya' },
     description: 'Independent systems and AI engineering portfolio by Karan Singh Mertiya. Explore efficient inference, RTL and full-stack developer tools.',
     openGraph: {
         title: 'Karan Singh Mertiya — Systems & AI Engineer',

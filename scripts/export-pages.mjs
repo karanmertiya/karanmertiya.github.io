@@ -1,6 +1,8 @@
-import { mkdir, writeFile, readFile, copyFile } from 'node:fs/promises';
+import { mkdir, writeFile, readFile, copyFile, cp } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import React from 'react';
+import { Document, Page, Text, View, renderToFile } from '@react-pdf/renderer';
 import { projects, groups } from '../data/projects.ts';
 import { blogPosts } from '../data/blog.ts';
 
@@ -8,90 +10,107 @@ const target = process.argv[2];
 if (!target) throw new Error('Pass the output directory as the first argument.');
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dir = resolve(target);
-await mkdir(dir, { recursive: true });
 await mkdir(resolve(dir, 'fonts'), { recursive: true });
+const newsreader = resolve(root, 'node_modules/@fontsource-variable/newsreader');
 const geist = resolve(root, 'node_modules/geist');
-for (const [from, to] of [
-    ['dist/fonts/geist-sans/Geist-Variable.woff2', 'geist.woff2'],
-    ['dist/fonts/geist-mono/GeistMono-Variable.woff2', 'geist-mono.woff2'],
-    ['LICENSE.txt', 'LICENSE.txt'],
-]) await copyFile(resolve(geist, from), resolve(dir, 'fonts', to));
+for (const [base, from, to] of [
+    [newsreader, 'files/newsreader-latin-wght-normal.woff2', 'newsreader.woff2'],
+    [newsreader, 'files/newsreader-latin-wght-italic.woff2', 'newsreader-italic.woff2'],
+    [newsreader, 'LICENSE', 'NEWSREADER-LICENSE.txt'],
+    [geist, 'dist/fonts/geist-sans/Geist-Variable.woff2', 'geist.woff2'],
+    [geist, 'dist/fonts/geist-mono/GeistMono-Variable.woff2', 'geist-mono.woff2'],
+    [geist, 'LICENSE.txt', 'GEIST-LICENSE.txt'],
+]) await copyFile(resolve(base, from), resolve(dir, 'fonts', to));
+await cp(resolve(root, 'public/notes'), resolve(dir, 'notes'), { recursive: true });
+await copyFile(resolve(root, 'app/icon.svg'), resolve(dir, 'icon.svg'));
 const css = (await readFile(resolve(root, 'app/globals.css'), 'utf8')).replace(/^@tailwind.*$/gm, '');
 await writeFile(resolve(dir, 'styles.css'), `
+@font-face{font-family:"Newsreader Variable";src:url('./fonts/newsreader.woff2') format('woff2');font-weight:200 800;font-style:normal;font-display:swap}
+@font-face{font-family:"Newsreader Variable";src:url('./fonts/newsreader-italic.woff2') format('woff2');font-weight:200 800;font-style:italic;font-display:swap}
 @font-face{font-family:Geist;src:url('./fonts/geist.woff2') format('woff2');font-weight:100 900;font-display:swap}
 @font-face{font-family:GeistMono;src:url('./fonts/geist-mono.woff2') format('woff2');font-weight:100 900;font-display:swap}
 :root{--font-geist-sans:Geist;--font-geist-mono:GeistMono}
 ${css}
 .static-menu{display:none}
-@media(max-width:700px){.static-menu{display:block;position:relative}.static-menu summary{cursor:pointer;list-style:none;border:1px solid var(--line);border-radius:7px;padding:8px 12px}.static-menu nav{position:absolute;right:0;top:44px;display:grid;gap:14px;min-width:150px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:8px}}
-@media print{.site-header,.site-footer,.info-panel,.back-link{display:none}.detail-layout{display:block}}
-`, 'utf8');
-
+.intro-index > a > span:last-child{margin-left:auto;color:var(--accent);font-size:15px}
+@media(max-width:650px){.static-menu{display:block;position:relative}.static-menu summary{cursor:pointer;list-style:none;border:1px solid var(--rule);padding:8px 12px;border-radius:4px}.static-menu nav{position:absolute;right:0;top:43px;display:grid;gap:10px;min-width:145px;background:var(--paper);padding:14px;border:1px solid var(--rule)}}
+`);
 const esc = value => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
-const mark = '<svg viewBox="0 0 40 40" fill="currentColor" class="brand-mark" aria-hidden="true"><path d="M5 9.5 17 3v10.5L29 7v10.5L17 24v12L5 29.5v-20Z"/><path d="m20 26 12-6.5v10L20 36V26Z"/><path d="m32 7 5-2.7v10.5l-5 2.7V7Z" opacity=".55"/></svg>';
-const nav = '<a href="projects.html">Work</a><a href="notes.html">Notes</a><a href="about.html">About</a><a href="#contact">Get in touch ↗</a>';
-const footer = `<footer class="site-footer" id="contact"><div class="shell"><div class="contact-panel"><div><div class="eyebrow"><span class="eyebrow-line"></span> CONTACT</div><h2>Have a project in mind?</h2><p>Let’s talk systems, AI engineering or developer tools.</p></div><a class="button button-accent" href="mailto:karanmertiya92@gmail.com">Email me ↗</a></div><div class="footer-bottom"><a class="footer-brand" href="index.html">${mark} Karan Mertiya</a><span>Independent engineering portfolio</span><a href="https://github.com/karanmertiya">GitHub ↗</a></div></div></footer>`;
+const sections = ['Projects', 'Timeline', 'Notes', 'Profile'];
+const nav = sections.map(s => '<a class="nav-link" href="index.html#' + s.toLowerCase() + '">' + s + '</a>').join('');
+const header = '<header class="site-header"><div class="shell nav-inner"><a class="brand" href="index.html"><span class="brand-seal">KM</span><span>Karan Mertiya<small>Portfolio</small></span></a><nav class="site-nav" aria-label="Main navigation">' + nav + '</nav><details class="static-menu"><summary>Menu</summary><nav>' + nav + '</nav></details></div></header>';
+const footer = '<footer class="site-footer"><div class="shell footer-inner"><a href="index.html">Karan Singh Mertiya</a><span>Engineering portfolio</span></div></footer>';
 function page(title, body) {
-    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} | Karan Singh Mertiya</title><link rel="stylesheet" href="styles.css"></head><body>
-<header class="site-header"><div class="shell nav-inner"><a class="brand" href="index.html"><span class="brand-icon">${mark}</span><span class="brand-name">Karan Mertiya<span class="brand-sub">Engineering portfolio</span></span></a>
-<nav class="site-nav" aria-label="Main navigation"><a class="nav-link" href="projects.html">Work</a><a class="nav-link" href="notes.html">Notes</a><a class="nav-link" href="about.html">About</a><a class="nav-contact" href="#contact">Get in touch ↗</a></nav>
-<details class="static-menu"><summary>Menu</summary><nav>${nav}</nav></details></div></header><main>${body}</main>${footer}</body></html>\n`;
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(title) + ' | Karan Singh Mertiya</title><link rel="icon" href="icon.svg"><link rel="stylesheet" href="styles.css"><script defer src="site.js"></script></head><body><a class="skip-link" href="#main-content">Skip to content</a>' + header + '<main id="main-content">' + body + '</main>' + footer + '</body></html>';
 }
-function heading(label, title, description) {
-    return `<header class="page-heading"><div class="eyebrow"><span class="eyebrow-line"></span>${esc(label)}</div><h1>${esc(title)}<span class="accent">.</span></h1><p>${esc(description)}</p></header>`;
+const heading = (n, title, desc = '') => '<header class="section-heading"><div class="section-label"><span>' + n + '</span><i></i> Portfolio</div><h2>' + title + '</h2>' + (desc ? '<p>' + desc + '</p>' : '') + '</header>';
+const projectUrl = p => 'project-' + p.id + '.html';
+const noteUrl = p => 'note-' + p.slug + '.html';
+const projectRows = projects.map((p, i) => '<a class="project-row" href="' + projectUrl(p) + '"><span class="row-number">' + String(i + 1).padStart(2, '0') + '</span><div class="project-name"><span class="eyebrow">' + esc(groups[p.group].title) + '</span><h3>' + esc(p.title) + '</h3></div><div class="project-summary"><p>' + esc(p.description) + '</p><div class="tech-line">' + esc(p.techStack.join(' · ')) + '</div></div><span class="row-arrow">↗</span></a>').join('');
+const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const dateKey = p => { const year = Number(p.timeline.semester.match(/\b\d{4}\b/)?.[0] || 0); return year ? year * 12 + Math.max(0, months.indexOf(p.timeline.month)) : 0; };
+const timeline = [...projects].sort((a,b) => dateKey(b)-dateKey(a)).map(p => '<article class="timeline-row"><div class="timeline-date">' + esc(dateKey(p) ? (p.timeline.month + ' ' + p.timeline.semester.match(/\d{4}/)?.[0]).trim() : p.timeline.semester) + '</div><div><a href="' + projectUrl(p) + '"><h3>' + esc(p.title) + ' ↗</h3></a><p>' + esc(p.timeline.milestones.join(' · ')) + '</p></div></article>').join('');
+const notes = blogPosts.map(p => '<article class="note-card"><a class="note-image-link" href="' + noteUrl(p) + '"><img src="' + esc(p.image.src.slice(1)) + '" alt="' + esc(p.image.alt) + '"></a><div class="note-meta"><span>' + esc(p.category) + '</span><span>' + esc(p.readTime) + '</span></div><h3><a href="' + noteUrl(p) + '">' + esc(p.title) + '</a></h3><p>' + esc(p.excerpt) + '</p><a class="text-link" href="' + noteUrl(p) + '">Read note ↗</a></article>').join('');
+const profile = '<div class="profile-panel"><div><h3>Karan Singh Mertiya</h3><p>I’m an undergraduate and independent AI engineer exploring efficient LLM inference, hardware-aware machine learning and RTL design. I also build full-stack tools that bring these ideas into usable products.</p><div class="profile-links"><a href="mailto:karanmertiya92@gmail.com">Email ↗</a><a href="https://www.linkedin.com/in/karan-singh-mertiya/">LinkedIn ↗</a><a href="https://github.com/karanmertiya">GitHub ↗</a></div></div><div class="resume-box"><span class="eyebrow">Résumé</span><p>A downloadable overview of my engineering projects.</p><a class="button-primary" href="karan-mertiya-resume.pdf" download>Download résumé (PDF)</a></div></div>';
+const intro = '<section class="shell introduction"><div class="intro-copy"><div class="eyebrow"><span class="short-rule"></span>Engineering portfolio</div><h1>Karan Singh Mertiya<span class="period">.</span></h1><p class="intro-role">Systems &amp; AI engineer</p><p class="intro-description">A collection of projects, milestones and notes on efficient computing and developer tools.</p><a class="text-link intro-link" href="#projects">Explore projects ↓</a></div><aside class="intro-index"><div class="eyebrow">In this portfolio</div>' + sections.map((s,i) => '<a href="#' + s.toLowerCase() + '"><span>0' + (i+1) + '</span>' + s + '<span>↗</span></a>').join('') + '</aside></section>';
+const section = (id,n,title,desc,body) => '<section id="' + id + '" class="portfolio-section">' + heading(n,title,desc) + body + '</section>';
+const body = intro + '<div class="shell">' +
+    section('projects','01','Projects','Selected research and software projects.','<div class="project-list">' + projectRows + '</div>') +
+    section('timeline','02','Timeline','Project milestones and the work behind them.','<div class="timeline-list">' + timeline + '</div>') +
+    section('notes','03','Notes','Readable technical stories from the projects.','<div class="notes-grid">' + notes + '</div>') +
+    section('profile','04','Profile','',profile) + '</div>';
+const save = (name, content) => writeFile(resolve(dir, name), content, 'utf8');
+await save('index.html', page('Engineering portfolio', body));
+for (const p of projects) {
+    const details = '<article class="shell inner-page"><a class="back-link" href="index.html#projects">← All projects</a><header class="article-heading"><div class="eyebrow">' + esc(groups[p.group].title) + '</div><h1>' + esc(p.title) + '</h1><p>' + esc(p.description) + '</p></header><div class="article-layout"><div class="prose"><h2>The problem</h2><p>' + esc(p.problem) + '</p><h2>The approach</h2><p>' + esc(p.solution) + '</p>' + (p.architecture ? '<h2>Architecture</h2><p>' + esc(p.architecture.description) + '</p>' : '') + '<h2>Milestones</h2><ul>' + p.timeline.milestones.map(m => '<li>' + esc(m) + '</li>').join('') + '</ul></div><aside class="article-aside"><span class="eyebrow">Project details</span><p>' + esc(p.techStack.join(' · ')) + '</p><a class="text-link" href="' + esc(p.repoUrl) + '">Repository ↗</a>' + (p.additionalRepos || []).map(r => '<a class="text-link" href="' + esc(r.url) + '">' + esc(r.label) + ' ↗</a>').join('') + '</aside></div></article>';
+    await save(projectUrl(p), page(p.title, details));
 }
-function chip() {
-    const point = (i, j, z) => [280 + (i-j)*18, 216 + (i+j)*8.5-z*38];
-    const layers = [];
-    for (let z = 0; z < 4; z++) {
-        const cells = [];
-        for (let i = -5; i < 5; i++) for (let j = -5; j < 5; j++) cells.push({i,j});
-        cells.sort((a,b) => a.i+a.j-b.i-b.j);
-        for (const {i,j} of cells) {
-            const gap = .045;
-            const pts = [point(i+gap,j+gap,z),point(i+1-gap,j+gap,z),point(i+1-gap,j+1-gap,z),point(i+gap,j+1-gap,z)].map(p=>p.join(',')).join(' ');
-            const core = z===3 && i>=-3 && i<=2 && j>=-3 && j<=2;
-            const color = core ? ['#9cb83d','#bdd84c','#d5f45c','#b5d447','#e0ff72','#a5c443','#c8e652'][((i+6)*17+(j+6)*11)%7] : ['#30382b','#39452e','#485637','#53633c'][z];
-            layers.push(`<polygon points="${pts}" fill="${color}"/>`);
-        }
+for (const p of blogPosts) {
+    const article = '<article class="shell inner-page"><a class="back-link" href="index.html#notes">← All notes</a><header class="article-heading"><div class="eyebrow">' + esc(p.category + ' · ' + p.readTime) + '</div><h1>' + esc(p.title) + '</h1><p>' + esc(p.excerpt) + '</p></header><figure class="article-image"><img src="' + esc(p.image.src.slice(1)) + '" alt="' + esc(p.image.alt) + '"><figcaption>Illustrative photograph · <a href="' + esc(p.image.source) + '">' + esc(p.image.credit) + '</a></figcaption></figure><div class="prose">' + p.content + '</div><a class="back-link" href="index.html#notes">← All notes</a></article>';
+    await save(noteUrl(p), page(p.title, article));
+}
+for (const [name, title] of [['projects.html','Projects'],['timeline.html','Timeline'],['notes.html','Notes'],['about.html','Profile']])
+    await save(name, page(title, '<div class="shell inner-page"><a class="back-link" href="index.html#' + title.toLowerCase() + '">← Portfolio</a>' + (title === 'Projects' ? '<div class="portfolio-section">' + heading('01',title) + '<div class="project-list">' + projectRows + '</div></div>' : title === 'Timeline' ? '<div class="portfolio-section">' + heading('02',title) + '<div class="timeline-list">' + timeline + '</div></div>' : title === 'Notes' ? '<div class="portfolio-section">' + heading('03',title) + '<div class="notes-grid">' + notes + '</div></div>' : '<div class="portfolio-section">' + heading('04',title) + profile + '</div>') + '</div>'));
+const e = React.createElement;
+const resume = e(Document, {title:'Karan Singh Mertiya — Project Résumé'}, e(Page, {size:'A4',style:{padding:40,fontSize:11,color:'#292722',lineHeight:1.4}},
+    e(Text,{style:{fontSize:24,color:'#713d35',marginBottom:6}},'Karan Singh Mertiya'),
+    e(Text,{},'AI engineering, systems research and developer tools'),
+    e(Text,{},'karanmertiya92@gmail.com · github.com/karanmertiya'),
+    ...projects.map(p => e(View,{key:p.id,style:{marginTop:14},wrap:false},
+        e(Text,{style:{fontSize:14,color:'#713d35',marginBottom:4}},p.title),
+        e(Text,{},p.resumeBullet),e(Text,{},p.techStack.join(' · ')),e(Text,{},p.repoUrl)))));
+await renderToFile(resume, resolve(dir, 'karan-mertiya-resume.pdf'));
+await save('ASIC_Case_Study.html', await readFile(resolve(dir, projectUrl(projects.find(p => p.id === 'indra-npu'))), 'utf8'));
+await save('enterprise_projects.html', await readFile(resolve(dir, 'projects.html'), 'utf8'));
+await save('site.js', `
+const sections = ['projects','timeline','notes','profile'];
+const file = location.pathname.split('/').pop() || 'index.html';
+const home = file === 'index.html';
+let active = file.startsWith('note') ? 'notes' : file === 'timeline.html' ? 'timeline' : file === 'about.html' ? 'profile' : 'projects';
+function mark() {
+  if (home) {
+    active = 'projects';
+    for (const id of sections) {
+      const el = document.getElementById(id);
+      if (el && el.getBoundingClientRect().top <= 150) active = id;
     }
-    return `<div class="study-panel"><div class="study-top"><span><span class="tiny-cross">✳</span> COMPUTE STUDY</span><span>FIG. 01</span></div><div class="study-visual"><svg viewBox="0 0 560 340" role="img" aria-label="Illustrative layered compute array"><ellipse cx="280" cy="303" rx="155" ry="20" fill="#080a07" opacity=".6"/>${layers.join('')}</svg></div><div class="study-bottom"><span>ARRAY TOPOLOGY</span><span>ILLUSTRATIVE MODEL</span></div></div>`;
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) active = 'profile';
+  }
+  for (const link of document.querySelectorAll('.site-nav a')) {
+    const selected = link.hash === '#' + active;
+    link.classList.toggle('active', selected);
+    if (selected) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  }
 }
-function art(project) {
-    const id = project.id;
-    const colors = {'indra-bit':'#c9ef61','indra-npu':'#9bbbf1',gitchat:'#c2a1ed',finpilot:'#79d7bd',extractify:'#e9b780'};
-    const color = colors[id] || '#c9ef61';
-    let drawing = '';
-    if (id === 'indra-bit') {
-        drawing = Array.from({length:28},(_,i)=>{const h=34+(i*19+13)%61;return `<rect x="${58+i*13}" y="${132-h}" width="8" height="${h}" rx="1.5" fill="${i%6===0?color:'#526536'}"/>`;}).join('');
-    } else if (id === 'indra-npu') {
-        drawing = Array.from({length:8},(_,r)=>Array.from({length:16},(_,c)=>`<rect x="${92+c*18.5}" y="${35+r*13}" width="15" height="9.5" rx="1" fill="${color}" opacity="${.18+((r*7+c*3)%8)*.105}"/>`).join('')).join('');
-    } else if (id === 'gitchat') {
-        drawing = `<path d="M72 87h118c35 0 37-45 72-45h130M190 87c35 0 37 44 72 44h130M190 87h202" fill="none" stroke="${color}" stroke-width="2"/>` + [[72,87],[190,87],[292,42],[292,87],[292,131],[392,42],[392,87],[392,131]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="#251d2d" stroke="${color}" stroke-width="2"/>`).join('');
-    } else if (id === 'finpilot') {
-        drawing = `<path d="M55 126 105 112 143 116 185 91 221 96 262 72 300 79 341 53 380 58 425 34" fill="none" stroke="${color}" stroke-width="3"/>`;
-    } else {
-        drawing = Array.from({length:6},(_,i)=>`<g fill="${color}" opacity=".7"><rect x="65" y="${37+i*17}" width="65" height="5"/><rect x="165" y="${37+i*17}" width="125" height="5" opacity=".5"/><rect x="342" y="${37+i*17}" width="55" height="5"/></g>`).join('');
-    }
-    return `<div class="project-art art-${esc(id)}" aria-hidden="true"><svg viewBox="0 0 480 170">${drawing}</svg></div>`;
-}
-function card(project, index) {
-    return `<a class="project-card" href="project-${esc(project.id)}.html"><div class="card-art-wrap">${art(project)}<span class="art-index">FIG. ${String(index+1).padStart(2,'0')}</span><span class="card-arrow">↗</span></div><div class="card-content"><div class="card-category"><span class="category-dot"></span>${esc(groups[project.group].title)}</div><h3>${esc(project.title)}</h3><p>${esc(project.description)}</p><div class="tag-list">${project.techStack.map(t=>`<span>${esc(t)}</span>`).join('')}</div></div></a>`;
-}
-const selected = projects.filter(p=>['indra-bit','indra-npu','gitchat','finpilot'].includes(p.id));
-const home = `<section class="shell hero"><div class="hero-copy"><div class="eyebrow"><span class="eyebrow-line"></span> KARAN SINGH MERTIYA</div><h1>Engineering<br>intelligence<span class="accent">.</span></h1><p>Independent AI engineer and systems researcher building efficient inference, RTL hardware and full-stack developer tools.</p><div class="hero-actions"><a class="button button-accent" href="#selected-work">Explore work →</a><a class="button button-outline" href="https://github.com/karanmertiya">GitHub ↗</a></div></div>${chip()}</section>
-<div class="shell"><div class="focus-rail"><div><span>01 / DISCIPLINE</span><strong>AI & systems engineering</strong></div><div><span>02 / FOCUS</span><strong>Efficient inference · RTL</strong></div><div><span>03 / TOOLKIT</span><strong>Python · C++ · Verilog</strong></div></div>
-<section class="work-section" id="selected-work"><div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> PORTFOLIO / 01</div><h2>Selected work</h2></div><a class="text-link" href="projects.html">All projects ↗</a></div><div class="project-grid">${selected.map(card).join('')}</div></section>
-<section class="notes-callout"><div><div class="eyebrow"><span class="eyebrow-line"></span> FIELD NOTES</div><h2>Ideas behind the work</h2><p>Technical notes on quantization, RTL and document extraction.</p></div><a class="button button-outline" href="notes.html">Read notes →</a></section></div>`;
-const files = {
-    'index.html': page('Systems & AI Engineer', home),
-    'projects.html': page('Project library', `<div class="shell page-shell">${heading('PORTFOLIO / WORK','Project library','Systems research, AI applications and developer tools.')}<div class="filter-row"><a class="filter-chip" href="timeline.html">Project timeline ↗</a></div><div class="project-grid">${projects.map(card).join('')}</div></div>`),
-    'notes.html': page('Field notes', `<div class="shell page-shell">${heading('PORTFOLIO / NOTES','Field notes','Technical notes behind the work.')}<div class="notes-grid">${blogPosts.map((p,i)=>`<a class="note-card" href="note-${esc(p.slug)}.html"><div class="meta-label">NOTE / ${String(i+1).padStart(2,'0')}</div><div class="card-category"><span class="category-dot"></span>${esc(p.category)}</div><h2>${esc(p.title)}</h2><p>${esc(p.excerpt)}</p><span class="text-link">Read note ↗</span></a>`).join('')}</div></div>`),
-    'about.html': page('About', `<div class="shell page-shell">${heading('PORTFOLIO / ABOUT','Karan Singh Mertiya','Independent AI engineer and systems researcher.')}<div class="about-grid"><section class="prose-panel"><h2>About me</h2><p>I’m an undergraduate exploring efficient LLM inference, quantization and hardware-aware machine learning. My work spans Python and C++ implementations, RTL prototypes and full-stack tools.</p></section><aside class="info-panel"><div class="meta-label">TOOLKIT</div><h2>Technologies</h2><div class="tag-list">${['Python','C++','CUDA','PyTorch','Verilog','TypeScript','React','Node.js'].map(t=>`<span>${t}</span>`).join('')}</div><a class="btn-secondary" href="timeline.html">Project timeline ↗</a></aside></div></div>`),
-    'timeline.html': page('Timeline', `<div class="shell page-shell">${heading('PORTFOLIO / TIMELINE','Project timeline','Milestones across systems research and developer tools.')}<div class="timeline-list">${projects.map(p=>`<article class="timeline-item"><div class="meta-label">${esc(p.timeline.month)} ${esc(p.timeline.semester)}</div><div><h2>${esc(p.title)}</h2><p>${esc(p.description)}</p></div><a class="text-link" href="project-${esc(p.id)}.html">View ↗</a></article>`).join('')}</div></div>`),
-};
-for (const p of projects) files[`project-${p.id}.html`] = page(p.title, `<div class="shell page-shell"><a class="back-link" href="projects.html">← Project library</a><div class="detail-layout"><article><div class="eyebrow"><span class="eyebrow-line"></span> PROJECT / CASE STUDY</div><h1 class="detail-title">${esc(p.title)}<span class="accent">.</span></h1><p class="detail-lead">${esc(p.description)}</p><div class="detail-hero" style="margin-top:26px">${art(p)}</div><section class="detail-section"><h2>The problem</h2><p>${esc(p.problem)}</p></section><section class="detail-section"><h2>The approach</h2><p>${esc(p.solution)}</p></section>${p.architecture?`<section class="detail-section"><h2>Architecture</h2><p>${esc(p.architecture.description)}</p></section>`:''}</article><aside class="info-panel"><div class="meta-label">PROJECT DETAILS</div><h2>${esc(groups[p.group].title)}</h2><div class="tag-list">${p.techStack.map(t=>`<span>${esc(t)}</span>`).join('')}</div><a class="btn-primary" href="${esc(p.repoUrl)}">View repository ↗</a><button class="btn-secondary" onclick="window.print()">Print case study</button></aside></div></div>`);
-for (const p of blogPosts) files[`note-${p.slug}.html`] = page(p.title, `<div class="shell page-shell"><a class="back-link" href="notes.html">← All notes</a>${heading('FIELD NOTES / '+p.category.toUpperCase(),p.title,p.excerpt)}<article class="prose-panel">${p.content}</article></div>`);
-files['ASIC_Case_Study.html'] = files['project-indra-npu.html'];
-files['enterprise_projects.html'] = files['projects.html'];
-for (const [name, html] of Object.entries(files)) await writeFile(resolve(dir, name), html, 'utf8');
+let pending = false;
+addEventListener('scroll', () => {
+  if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; mark(); }); }
+}, {passive:true});
+for (const link of document.querySelectorAll('.static-menu a'))
+  link.addEventListener('click', () => { link.closest('details').open = false; });
+addEventListener('hashchange', mark);
+mark();
+`);
+await save('.nojekyll', '');
+console.log('Exported portfolio to ' + dir);

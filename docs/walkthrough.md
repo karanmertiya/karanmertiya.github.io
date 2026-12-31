@@ -1,83 +1,12 @@
-# Portfolio Website Walkthrough
+# Portfolio structure
 
-I have successfully built the core structure and pages for your modern portfolio website.
+The homepage presents four sections in order.
 
-## 🏗️ Architecture
+1. Projects links to individual case studies.
+2. Timeline lists dated milestones first, followed by projects without a recorded date.
+3. Notes links to complete technical articles with credited photographs.
+4. Profile contains a short biography, contact links and a downloadable project résumé.
 
-- **Framework**: Next.js 16 (App Router)
-- **Styling**: Tailwind CSS v3 + Framer Motion
-- **Language**: TypeScript
-- **Deployment**: Ready for Vercel
+The Next.js routes live in `app`. Shared components live in `components`. Project and note content lives in `data`. The responsive visual system lives in `app/globals.css`.
 
-## 🚀 Features Implemented
-
-### 1. Home Page (`/`)
-- **Hero Section**: Animated background, gradient text, and tech badges.
-- **Call to Action**: Links to projects and resume download.
-
-### 2. Projects Structure
-- **Landing Page (`/projects`)**: Grid of group cards (Data & Finance, Applied Math, etc.) with progress bars.
-- **Group Detail (`/projects/[group]`)**: Lists all projects within a selected group.
-- **Case Study (`/projects/[group]/[project]`)**: Detailed view with:
-  - Problem & Solution
-  - Architecture Diagrams
-  - Database Schemas
-  - ML Metrics
-  - Live Demo & Repo Links
-
-### 3. Timeline (`/timeline`)
-- Vertical chronological timeline of your development journey.
-- Interactive nodes with project summaries.
-
-### 4. About & Blog
-- **About (`/about`)**: Bio, skills matrix, and contact info.
-- **Blog (`/blog`)**: Placeholder for technical articles.
-
-## 🎨 Design System
-
-- **Colors**: Primary Blue (`#3b82f6`) with glassmorphism effects.
-- **Animations**: Smooth page transitions and hover effects using Framer Motion.
-- **Responsive**: Fully optimized for mobile, tablet, and desktop.
-
-## 🛠️ How to Run
-
-1. **Install Dependencies**:
-   ```bash
-   npm install
-   ```
-
-2. **Run Development Server**:
-   ```bash
-   npm run dev
-   ```
-   Visit `http://localhost:3000`
-
-3. **Build for Production**:
-   ```bash
-   npm run build
-   npm start
-   ```
-
-## 📁 Project Structure
-
-```
-portfolio/
-├── app/                  # Next.js App Router
-│   ├── projects/         # Project pages
-│   ├── timeline/         # Timeline page
-│   ├── about/            # About page
-│   └── globals.css       # Global styles
-├── components/           # React components
-│   ├── Hero.tsx          # Homepage hero
-│   ├── GroupCard.tsx     # Project group card
-│   └── ...
-├── data/                 # Static data
-│   └── projects.ts       # Project content
-└── lib/                  # Utilities
-```
-
-## ✅ Next Steps
-
-1. **Add Content**: Update `data/projects.ts` with your real project details.
-2. **Add Images**: Place project screenshots in `public/images/`.
-3. **Deploy**: Push to GitHub and connect to Vercel.
+The static exporter in `scripts/export-pages.mjs` creates a GitHub Pages version with local fonts, images and a PDF. See the README for commands.

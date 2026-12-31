@@ -1,19 +1,13 @@
-import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
-import { groups, projects } from '@/data/projects';
-import PageHeading from '@/components/PageHeading';
 import ProjectCard from '@/components/ProjectCard';
+import PageHeading from '@/components/PageHeading';
+import { projects, groups } from '@/data/projects';
+import Link from 'next/link';
 
-export const metadata = { title: 'Work' };
-
+export const metadata = { title: 'Projects' };
 export default function ProjectsPage() {
-    return <div className="shell page-shell">
-        <PageHeading eyebrow="PORTFOLIO / WORK" title="Project library" description="Systems research, AI applications and developer tools. Explore the engineering behind each project." />
-        <div className="filter-row">
-            <Link href="/projects" className="filter-chip active">All projects</Link>
-            {Object.values(groups).map(group => <Link key={group.id} href={`/projects/${group.id}`} className="filter-chip">{group.title}</Link>)}
-            <Link href="/timeline" className="filter-chip">Timeline <ArrowUpRight size={14} /></Link>
-        </div>
-        <div className="project-grid">{projects.map((project, index) => <ProjectCard key={project.id} project={project} index={index} />)}</div>
+    return <div className="shell inner-page">
+        <PageHeading eyebrow="Portfolio / 01" title="Projects" description="Research and software projects across systems, AI and developer tools." />
+        <div className="filter-row">{Object.values(groups).map(g => <Link key={g.id} href={`/projects/${g.id}`}>{g.title} ↗</Link>)}</div>
+        <div className="project-list">{projects.map((p, i) => <ProjectCard key={p.id} project={p} index={i} />)}</div>
     </div>;
 }

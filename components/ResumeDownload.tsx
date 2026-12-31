@@ -6,10 +6,10 @@ import { projects } from '@/data/projects';
 import { useEffect, useState } from 'react';
 
 const styles = StyleSheet.create({
-    page: { padding: 40, fontSize: 11, color: '#263244', lineHeight: 1.4 },
-    title: { fontSize: 24, color: '#1d4ed8', marginBottom: 6 },
+    page: { padding: 40, fontSize: 11, color: '#292722', lineHeight: 1.4 },
+    title: { fontSize: 24, color: '#713d35', marginBottom: 6 },
     section: { marginTop: 14 },
-    heading: { fontSize: 14, color: '#1d4ed8', marginBottom: 4 },
+    heading: { fontSize: 14, color: '#713d35', marginBottom: 4 },
 });
 
 function ProjectResume() {
@@ -17,7 +17,7 @@ function ProjectResume() {
         <Page size="A4" style={styles.page}>
             <Text style={styles.title}>Karan Singh Mertiya</Text>
             <Text>AI engineering, systems research and developer tools</Text>
-            <Text>github.com/karanmertiya</Text>
+            <Text>karanmertiya92@gmail.com · github.com/karanmertiya</Text>
             {projects.map(project => <View key={project.id} style={styles.section} wrap={false}>
                 <Text style={styles.heading}>{project.title}</Text>
                 <Text>{project.resumeBullet}</Text>
@@ -31,8 +31,8 @@ function ProjectResume() {
 export default function ResumeDownload() {
     const [ready, setReady] = useState(false);
     useEffect(() => setReady(true), []);
-    if (!ready) return <button className="btn-primary" disabled>Preparing PDF</button>;
-    return <PDFDownloadLink document={<ProjectResume />} fileName="karan-mertiya-project-resume.pdf" className="btn-primary">
-        {({ loading }) => <><Download className="w-5 h-5 mr-2" />{loading ? 'Preparing PDF' : 'Download Project Resume'}</>}
+    if (!ready) return <button className="button-primary" disabled>Preparing PDF</button>;
+    return <PDFDownloadLink document={<ProjectResume />} fileName="karan-mertiya-project-resume.pdf" className="button-primary">
+        {({ loading }) => <><Download size={17} />{loading ? 'Preparing PDF' : 'Download résumé (PDF)'}</>}
     </PDFDownloadLink>;
 }

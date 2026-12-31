@@ -17,7 +17,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ group:
     const project = projects.find((p) => p.id === projectId);
     const groupData = groups[group as keyof typeof groups];
 
-    if (!project || !groupData) {
+    if (!project || !groupData || project.group !== group) {
         notFound();
     }
 
@@ -47,6 +47,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ group:
                                 >
                                     <Github className="w-5 h-5 mr-2" /> View Code
                                 </a>
+                                {project.additionalRepos?.map((repo) => (
+                                    <a key={repo.url} href={repo.url} target="_blank" rel="noopener noreferrer" className="btn-secondary">
+                                        <Github className="w-5 h-5 mr-2" /> {repo.label}
+                                    </a>
+                                ))}
                                 {project.demoUrl && (
                                     <a
                                         href={project.demoUrl}
@@ -88,9 +93,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ group:
                                     <h2 className="text-2xl font-bold text-gray-900">System Architecture</h2>
                                 </div>
                                 <p className="text-gray-600 mb-6">{project.architecture.description}</p>
-                                <div className="bg-gray-100 rounded-xl h-64 flex items-center justify-center border-2 border-dashed border-gray-300">
-                                    <span className="text-gray-400 font-medium">Architecture Diagram Placeholder</span>
-                                </div>
                             </div>
                         )}
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { ArrowRight, Github, Linkedin, Download } from 'lucide-react';
+import { ArrowRight, Github, Linkedin } from 'lucide-react';
 import Link from 'next/link';
 
 export default function Hero() {
@@ -36,10 +36,10 @@ export default function Hero() {
                             <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
                         </Link>
 
-                        <button className="btn-secondary group">
-                            <Download className="mr-2 h-5 w-5" />
-                            Download Resume
-                        </button>
+                        <a href="https://github.com/karanmertiya" className="btn-secondary group">
+                            <Github className="mr-2 h-5 w-5" />
+                            GitHub Profile
+                        </a>
                     </div>
 
                     <div className="flex items-center justify-center gap-6 text-gray-500 mb-12">

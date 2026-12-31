@@ -5,65 +5,42 @@ export interface BlogPost {
     date: string;
     readTime: string;
     category: string;
-    content: string; // In a real app, this would be MDX or HTML
+    content: string;
     slug: string;
 }
 
 export const blogPosts: BlogPost[] = [
     {
-        id: '1',
-        title: 'Building a Voice-Driven Finance Dashboard',
-        excerpt: 'How I integrated OpenAI Whisper and GPT-4 to create a natural language interface for personal finance analytics.',
-        date: 'Nov 15, 2024',
-        readTime: '5 min read',
-        category: 'AI Engineering',
-        slug: 'voice-driven-finance',
-        content: `
-      <h2>Introduction</h2>
-      <p>Personal finance apps are often cluttered with charts and tables. I wanted to build something different: a dashboard you can talk to.</p>
-      
-      <h2>The Tech Stack</h2>
-      <p>I chose a microservices architecture to handle the heavy lifting of audio processing and ML inference.</p>
-      <ul>
-        <li><strong>Frontend:</strong> Next.js 14 with Tailwind CSS</li>
-        <li><strong>Backend:</strong> FastAPI for the ML service, Node.js for the API gateway</li>
-        <li><strong>AI:</strong> OpenAI Whisper for STT, GPT-4 for intent recognition</li>
-      </ul>
-
-      <h2>Challenges</h2>
-      <p>The biggest challenge was latency. Streaming audio to the backend and getting a response in real-time required optimizing the WebSocket connection and using a smaller, distilled model for initial intent classification.</p>
-    `
+        id: 'quantization', slug: 'row-tiered-quantization',
+        title: 'Row-Tiered Quantization',
+        excerpt: 'How the Indra-Bit prototype combines packed INT4 rows with retained FP16 rows.',
+        date: 'December 2026', readTime: '2 min read', category: 'Systems Research',
+        content: `<h2>Choosing rows</h2>
+          <p>Uniform quantization can produce different reconstruction errors across weight rows. Indra-Bit ranks rows by mean absolute reconstruction error and retains selected rows in FP16.</p>
+          <h2>Combining outputs</h2>
+          <p>The packed representation stores scales and offsets for quantized groups. Original row indices let the layer assemble the output in the correct order.</p>
+          <p><a href="https://github.com/karanmertiya/indra-bit">Explore the implementation</a></p>`,
     },
     {
-        id: '2',
-        title: 'Visualizing Bayesian Particle Filters',
-        excerpt: 'A deep dive into the mathematics behind particle filters and how to visualize them effectively using Python and NumPy.',
-        date: 'April 10, 2024',
-        readTime: '8 min read',
-        category: 'Applied Math',
-        slug: 'bayesian-particle-filters',
-        content: `
-      <h2>What is a Particle Filter?</h2>
-      <p>Particle filters are a set of Monte Carlo algorithms used to solve filtering problems arising in signal processing and Bayesian statistical inference.</p>
-
-      <h2>The Visualization Challenge</h2>
-      <p>Representing thousands of particles and their weights in real-time is computationally expensive. I used NumPy vectorization to speed up the calculations by 50x compared to standard Python loops.</p>
-    `
+        id: 'rtl', slug: 'systolic-array-rtl',
+        title: 'Verifying a Systolic Array',
+        excerpt: 'A reference testbench for signed matrix products and output backpressure.',
+        date: 'December 2026', readTime: '2 min read', category: 'RTL',
+        content: `<h2>Operand alignment</h2>
+          <p>The Indra NPU prototype skews input lanes so matching operands arrive at each processing element together.</p>
+          <h2>Checking the frame</h2>
+          <p>The testbench compares output with a reference matrix product and exercises input gaps and output stalls. Physical timing remains a separate measurement.</p>
+          <p><a href="https://github.com/karanmertiya/indra_bit_engine">Explore the RTL repository</a></p>`,
     },
     {
-        id: '3',
-        title: 'Multi-Agent Reinforcement Learning',
-        excerpt: 'Exploring emergent behaviors in market simulations using PPO and self-play mechanisms.',
-        date: 'May 22, 2023',
-        readTime: '6 min read',
-        category: 'Game Theory',
-        slug: 'multi-agent-rl',
-        content: `
-      <h2>Simulating Markets</h2>
-      <p>Markets are complex adaptive systems. By modeling them as multi-agent environments, we can train agents to discover optimal trading strategies.</p>
-
-      <h2>Results</h2>
-      <p>Surprisingly, the agents learned to "collude" implicitly to maximize collective rewards, a phenomenon often observed in real-world oligopolies.</p>
-    `
-    }
+        id: 'documents', slug: 'marksheet-to-csv',
+        title: 'Extracting Marksheet Rows',
+        excerpt: 'Reconstructing a supported PDF layout with word coordinates and regular expressions.',
+        date: 'December 2026', readTime: '2 min read', category: 'Data Tools',
+        content: `<h2>Reconstructing rows</h2>
+          <p>Extractify groups PDF words by vertical position and orders each group horizontally. A layout-specific parser then identifies subject codes, marks and grades.</p>
+          <h2>Exporting records</h2>
+          <p>The pipeline preserves identifier fields as text so leading zeroes survive CSV export. The current parser supports a specific marksheet layout.</p>
+          <p><a href="https://github.com/karanmertiya/ilovecsv">Explore Extractify</a></p>`,
+    },
 ];

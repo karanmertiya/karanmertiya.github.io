@@ -16,13 +16,17 @@ export default function TimelinePage() {
 
             // Extract year from semester (e.g., "Fall 2024" -> 2024)
             const getYear = (sem: string) => {
-                const parts = sem.split(' ');
-                return parts.length > 1 ? parseInt(parts[1]) : 0;
+                const match = sem.match(/\b(\d{4})\b/);
+                return match ? Number(match[1]) : null;
             };
             const getMonthIdx = (m: string) => months.indexOf(m);
 
             const yearA = getYear(a.timeline.semester);
             const yearB = getYear(b.timeline.semester);
+            if (yearA === null && yearB !== null) return 1;
+            if (yearB === null && yearA !== null) return -1;
+            if (yearA === null && yearB === null) return 0;
+            if (yearA === null || yearB === null) return 0;
 
             if (yearA !== yearB) return sortDesc ? yearB - yearA : yearA - yearB;
 
@@ -79,7 +83,7 @@ export default function TimelinePage() {
                                         }`}>
                                         <div className="flex items-center gap-2 text-blue-600 font-semibold mb-2">
                                             <Calendar className="w-4 h-4" />
-                                            <span>{project.timeline.month} {project.timeline.semester.split(' ')[1]}</span>
+                                            <span>{project.timeline.month ? `${project.timeline.month} ${project.timeline.semester.match(/\d{4}/)?.[0] || ''}` : project.timeline.semester}</span>
                                         </div>
 
                                         <h3 className="text-xl font-bold text-gray-900 mb-2">{project.title}</h3>

@@ -1,46 +1,29 @@
-# Modern Developer Portfolio
+# Portfolio source
 
-A high-performance, interactive portfolio website built with Next.js, TypeScript, and Tailwind CSS.
+This repository is the canonical source for the Next.js portfolio and the
+project descriptions used by the GitHub Pages site. Edit `data/projects.ts`
+to update project information.
 
-## 🌟 Features
+## Run locally
 
-- **Group-Based Organization**: Projects categorized by domain (Finance, Math, Game Theory, etc.)
-- **Interactive Timeline**: Chronological journey of development milestones
-- **Detailed Case Studies**: Deep dives with architecture diagrams, ML metrics, and code snippets
-- **Glassmorphism Design**: Modern UI with smooth animations and gradients
-- **Responsive**: Optimized for all devices
+```sh
+npm ci
+npm run dev
+npm run build
+```
 
-## 🛠️ Tech Stack
+## Generate the GitHub Pages site
 
-- **Framework**: Next.js 16 (App Router)
-- **Styling**: Tailwind CSS v3
-- **Animations**: Framer Motion
-- **Icons**: Lucide React
-- **Type Safety**: TypeScript
+With Node.js 22.18 or newer, generate the static pages into a separate directory
 
-## 🚀 Getting Started
+```sh
+node --experimental-strip-types scripts/export-pages.mjs ../pages-export
+```
 
-1. **Install dependencies**:
-   ```bash
-   npm install
-   ```
+The output contains `index.html`, `styles.css` and the two existing case-study
+URLs. Copy those generated files into the `karanmertiya.github.io` repository
+when publishing. Keep its `CNAME` file. The Pages repository contains generated
+files and is not a second source of project descriptions.
 
-2. **Run development server**:
-   ```bash
-   npm run dev
-   ```
-
-3. **Build for production**:
-   ```bash
-   npm run build
-   ```
-
-## 📝 Customization
-
-- **Projects**: Edit `data/projects.ts` to add your own projects.
-- **Styles**: Modify `app/globals.css` to change the color theme.
-- **Components**: Reusable components are in `components/`.
-
-## 📄 Documentation
-
-See [docs/walkthrough.md](docs/walkthrough.md) for a detailed tour of the codebase.
+Project descriptions deliberately omit unverified speedups and model metrics.
+Add measured results only when the experiment and its conditions are available.

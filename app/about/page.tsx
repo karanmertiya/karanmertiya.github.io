@@ -1,4 +1,5 @@
-import { Download, Mail } from 'lucide-react';
+import { Mail } from 'lucide-react';
+import ResumeDownload from '@/components/ResumeDownload';
 
 export default function AboutPage() {
     return (
@@ -24,9 +25,7 @@ export default function AboutPage() {
                                     I am currently seeking an AI or ML Engineering internship focused on efficient foundation models and systems optimisation.
                                 </p>
                                 <div className="flex gap-4">
-                                    <button className="btn-primary">
-                                        <Download className="w-5 h-5 mr-2" /> Download Resume
-                                    </button>
+                                    <ResumeDownload />
                                     <a href="mailto:karanmertiya92@gmail.com" className="btn-secondary">
                                         <Mail className="w-5 h-5 mr-2" /> Contact Me
                                     </a>

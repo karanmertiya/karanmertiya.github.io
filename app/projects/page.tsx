@@ -10,7 +10,7 @@ export default function ProjectsPage() {
                         Project <span className="text-blue-600">Groups</span>
                     </h1>
                     <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-                        Explore my work organized by domain, from financial analytics to game theory simulations.
+                        Explore systems research, AI tools and document-processing projects.
                     </p>
                 </div>
 
